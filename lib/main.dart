@@ -3,6 +3,7 @@ import 'package:attendance_manager/config/configurations.dart';
 import 'package:attendance_manager/content.dart';
 import 'package:attendance_manager/utils/utility.dart';
 import 'register.dart';
+import 'todo_list.dart';
 
 void main() {
   runApp(const MyApp());
@@ -217,6 +218,19 @@ class MyHomePage extends StatelessWidget {
                 );
               },
               child: Text("Content"),
+            ),
+            SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) {
+                      return TodoList();
+                    },
+                  ),
+                );
+              },
+              child: Text("Todo_list"),
             ),
           ],
         ),
