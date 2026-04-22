@@ -38,6 +38,7 @@ class ContentState extends State<Content> {
       setState(() {
         Configurations.attendance[index][1] = result;
       });
+      await Configurations.saveAttendance();
     }
   }
 

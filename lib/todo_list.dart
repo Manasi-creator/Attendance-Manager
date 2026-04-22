@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:convert';
 
 class TodoList extends StatefulWidget {
   const TodoList({super.key});
@@ -9,7 +11,7 @@ class TodoList extends StatefulWidget {
 
 class _TodoListState extends State<TodoList> {
   // Track tasks with their completion status
-  final List<Map<String, dynamic>> _allTasks = [
+  List<Map<String, dynamic>> _allTasks = [
     {'task': 'Complete Flutter assignment', 'completed': false},
     {'task': 'Review mobile app development concepts', 'completed': false},
     {'task': 'Prepare for tomorrow\'s evaluation', 'completed': false},
@@ -19,7 +21,44 @@ class _TodoListState extends State<TodoList> {
 
   final TextEditingController _taskController = TextEditingController();
 
-  void _addTask() {
+  @override
+  void initState() {
+    super.initState();
+    _loadTasks();
+  }
+
+  // Load tasks from shared preferences
+  Future<void> _loadTasks() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final tasksJson = prefs.getString('todo_tasks');
+      if (tasksJson != null) {
+        final List<dynamic> decoded = jsonDecode(tasksJson);
+        setState(() {
+          _allTasks = decoded.map((e) => Map<String, dynamic>.from(e)).toList();
+        });
+        print('Todo tasks loaded successfully');
+      } else {
+        print('No saved todo tasks found, using defaults');
+      }
+    } catch (e) {
+      print('Error loading todo tasks: $e');
+    }
+  }
+
+  // Save tasks to shared preferences
+  Future<void> _saveTasks() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final tasksJson = jsonEncode(_allTasks);
+      await prefs.setString('todo_tasks', tasksJson);
+      print('Todo tasks saved successfully');
+    } catch (e) {
+      print('Error saving todo tasks: $e');
+    }
+  }
+
+  void _addTask() async {
     if (_taskController.text.trim().isNotEmpty) {
       setState(() {
         _allTasks.insert(0, {
@@ -28,6 +67,7 @@ class _TodoListState extends State<TodoList> {
         });
         _taskController.clear();
       });
+      await _saveTasks();
     }
   }
 
@@ -98,10 +138,11 @@ class _TodoListState extends State<TodoList> {
                   child: ListTile(
                     leading: Checkbox(
                       value: isCompleted,
-                      onChanged: (bool? value) {
+                      onChanged: (bool? value) async {
                         setState(() {
                           task['completed'] = value ?? false;
                         });
+                        await _saveTasks();
                       },
                     ),
                     title: Text(

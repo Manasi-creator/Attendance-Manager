@@ -5,7 +5,10 @@ import 'package:attendance_manager/utils/utility.dart';
 import 'register.dart';
 import 'todo_list.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Configurations.loadCredentials();
+  await Configurations.loadAttendance();
   runApp(const MyApp());
 }
 

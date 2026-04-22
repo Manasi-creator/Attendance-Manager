@@ -45,6 +45,7 @@ class _RegisterPageState extends State<RegisterPage> {
         'userid': username,
         'password': password,
       });
+      Configurations.saveCredentials();
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text('Registration successful!')));
